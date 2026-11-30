@@ -1,0 +1,10 @@
+openai-whisper>=20250625
+torch>=2.2
+jiwer>=4,<5
+pandas>=2.1
+numpy>=1.26
+matplotlib>=3.8
+soundfile>=0.12
+tqdm>=4.66
+ipython>=8
+nbformat>=5.9
