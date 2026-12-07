@@ -1,6 +1,27 @@
 # Speech-to-Text Conversion
 
-This project converts spoken English to text and compares two pretrained OpenAI Whisper models, `tiny.en` and `base.en`. It measures accuracy and transcription speed on the same random sample of LibriSpeech clips. The project runs inference with the released model weights and requires no API account, API key, or paid service. [Whisper](https://github.com/openai/whisper), [LibriSpeech](https://www.openslr.org/12/)
+This project converts spoken English to text and compares two pretrained OpenAI Whisper models, `tiny.en` and `base.en`. Use the Gradio app to transcribe your own audio or the LibriSpeech benchmark to measure model accuracy and speed. The project runs inference with the released model weights and requires no API account, API key, or paid service. [Whisper](https://github.com/openai/whisper), [LibriSpeech](https://www.openslr.org/12/)
+
+## Run the Gradio app locally
+
+Install Python 3.12 and FFmpeg. Verify that `ffmpeg -version` works in your terminal. The app uses CUDA when PyTorch detects a compatible GPU and uses CPU otherwise. For CUDA, install a CUDA-enabled PyTorch build in the virtual environment using the installation selector. [Whisper setup](https://github.com/openai/whisper#setup), [PyTorch installation selector](https://pytorch.org/get-started/locally/)
+
+In PowerShell, open the `speech-to-text` folder and run:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m src.app
+```
+
+If you already have the virtual environment, start with the install command to add Gradio. On macOS or Linux, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
+
+1. Open the local address printed in the terminal, usually `http://127.0.0.1:7860`.
+2. Upload a WAV, MP3, or FLAC file. To use your microphone, click **Record audio**, allow access if prompted, and stop the recording before submitting.
+3. Pick `tiny.en` or `base.en` and click **Transcribe**. Enable **Compare both models** before submitting to see both transcripts and times side by side.
+4. Check the audio duration and inference time, then click **Download TXT**. A comparison download contains both labeled transcripts.
+
+The first request for each model may download its checkpoint. The app loads each model on demand and reuses it for later requests. Inference times include FFmpeg decoding and Whisper processing and exclude model loading. The app serves requests locally and does not use the LibriSpeech dataset. Press **Ctrl+C** in the terminal to stop it.
 
 ## Run in Google Colab
 
@@ -13,7 +34,7 @@ This project converts spoken English to text and compares two pretrained OpenAI 
 
 In the **Upload and transcribe your own audio** cell, enable `RUN_DEMO`, select `DEMO_MODEL`, and run just that cell. Upload one WAV, MP3, M4A, or FLAC file. It displays a playable audio preview, the English transcript, and the time taken. The demo is off by default so that **Run all** can finish unattended. For a local Jupyter session, set `LOCAL_AUDIO_PATH` to an existing audio file and enable `RUN_DEMO`.
 
-## Run locally
+## Run the LibriSpeech benchmark locally
 
 Use Python 3.12 and install FFmpeg on your system. Verify that `ffmpeg -version` works in your terminal. On Windows, the Whisper documentation lists Chocolatey and Scoop commands for installing FFmpeg. For NVIDIA acceleration, follow PyTorch's installation selector to install a CUDA-enabled build in your virtual environment. [Whisper setup](https://github.com/openai/whisper#setup), [PyTorch installation selector](https://pytorch.org/get-started/locally/)
 
@@ -34,6 +55,7 @@ On macOS or Linux, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
 | --- | --- | --- |
 | Prepare the dataset | `src/dataset.py` | Download and extract LibriSpeech if needed, match audio filenames to transcripts, and select clips by seed. |
 | Transcribe | `src/transcription.py` | Let Whisper decode audio with FFmpeg, convert it to log-Mel features, and generate English text with its Transformer encoder and decoder. |
+| Interactive demo | `src/app.py` | Record or upload audio, transcribe with one or both cached Whisper models, and download the text. |
 | Evaluate | `src/evaluation.py` | Normalize both transcripts, then count the edits needed to change the reference into the prediction. |
 | Visualize | `src/visualization.py` | Save six PNG figures showing recognition errors and transcription time. |
 

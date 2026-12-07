@@ -2,13 +2,21 @@
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 
 
 COLORS = {"tiny.en": "#176B87", "base.en": "#A34F27"}
+
+
+def new_figure():
+    """Use a PNG canvas independent of the configured interactive backend."""
+    figure = Figure(figsize=(7.2, 4.2), layout="constrained")
+    FigureCanvasAgg(figure)
+    return figure, figure.subplots()
 
 
 def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) -> list[Path]:
@@ -25,7 +33,6 @@ def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) 
         ax.spines[["top", "right"]].set_visible(False)
         path = figure_dir / filename
         fig.savefig(path, dpi=180, facecolor="white", bbox_inches="tight")
-        plt.close(fig)
         paths.append(path)
 
     for column, filename, title, label, percent in (
@@ -33,7 +40,7 @@ def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) 
         ("cer", "cer_comparison.png", "Corpus character error rate", "Character error rate", True),
         ("avg_inference_s", "inference_time.png", "Mean transcription time per recording", "Time (seconds)", False),
     ):
-        fig, ax = plt.subplots(figsize=(7.2, 4.2), layout="constrained")
+        fig, ax = new_figure()
         bars = ax.bar(models, summary[column], color=colors, width=0.52)
         if percent:
             ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))
@@ -42,7 +49,7 @@ def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) 
         ax.set_ylim(0, max(summary[column].max() * 1.2, 0.01))
         save(fig, ax, filename, title, label, "Whisper checkpoint")
 
-    fig, ax = plt.subplots(figsize=(7.2, 4.2), layout="constrained")
+    fig, ax = new_figure()
     bins = np.linspace(0, max(0.1, paired["wer"].max()) * 1.001, 11)
     values = [paired.loc[paired["model"].eq(model), "wer"].to_numpy() for model in models]
     ax.hist(values, bins=bins, label=models, color=colors, edgecolor="white")
@@ -50,7 +57,7 @@ def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) 
     ax.legend(frameon=False)
     save(fig, ax, "wer_distribution.png", "Distribution of recording-level word error rates", "Recording count", "Word error rate")
 
-    fig, ax = plt.subplots(figsize=(7.2, 4.2), layout="constrained")
+    fig, ax = new_figure()
     fields = ["substitutions", "deletions", "insertions"]
     positions = np.arange(len(fields))
     width = 0.36
@@ -63,7 +70,7 @@ def save_figures(paired: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) 
     ax.legend(frameon=False)
     save(fig, ax, "edit_counts.png", "Word-level edit counts by model", "Number of edits", "Edit type")
 
-    fig, ax = plt.subplots(figsize=(7.2, 4.2), layout="constrained")
+    fig, ax = new_figure()
     for model in models:
         clips = paired.loc[paired["model"].eq(model)]
         ax.scatter(clips["duration_s"], clips["inference_s"], label=model, color=COLORS[model], alpha=0.75, s=29)

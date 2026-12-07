@@ -8,3 +8,4 @@ soundfile>=0.12
 tqdm>=4.66
 ipython>=8
 nbformat>=5.9
+gradio>=6.32,<7
